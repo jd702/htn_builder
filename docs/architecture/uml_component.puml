@@ -1,0 +1,35 @@
+@startuml
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam packageStyle rectangle
+
+title HTN Builder - Component UML
+
+actor User
+
+package "Frontend" {
+  component "HTN Builder UI\n(index.html + script.js + style.css)" as UI
+}
+
+package "Backend" {
+  component "Flask API\n(app.py)" as API
+  component "Agent Parser\n(Agent.py)" as AGENT
+}
+
+database "HTN Text File\n(tasks_test4.txt)" as HTN
+
+User --> UI : Edit mission/task data
+UI --> API : HTTP/JSON\nGET /api/htn\nPOST /api/save\nPOST /api/download_htn\nGET /api/export_alma
+
+API --> AGENT : load_agent() / parse
+AGENT --> HTN : Read HTN text
+API --> HTN : Write HTN text (save)
+API --> UI : Parsed JSON / Download file
+
+note right of API
+Validates payload
+Normalizes corrective formats
+Serializes payload_to_htn_text
+end note
+
+@enduml

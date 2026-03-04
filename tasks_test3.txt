@@ -1,0 +1,68 @@
+Mission: Search_for_object(2)
+
+general actions: [move(forward), move(left), move(right), move(backward)]
+general_act_preconditions: [not doing(Action), have task(Task), not(waiting)]
+
+task: reach_the_waypoint_alone (deadline = 25, distance = 19)
+task_preconditions: robot_ready, waypoint_known
+task_postconditions: [distance < .3, reached(waypoint)]
+action: move(forward)
+expectations: Progress, Alignment
+
+corrective task: Progress: Speedup
+parent: reach_the_waypoint_alone
+task_preconditions: robot_ready, waypoint_known, Time >= Deadline / 2
+action: handle_speedup()
+
+corrective task: Alignment: Rotate
+parent: reach_the_waypoint_alone
+task_preconditions: robot_ready, waypoint_known, alignment < 40
+action: rotate
+
+task: reach_the_waypoint_together (deadline = 25, distance = 19, relative = 3.0)
+task_preconditions: robot_ready, waypoint_known, Partner_location_known
+task_postconditions: [distance < .3, reached(waypoint), partner(reached)]
+action: move(forward)
+expectations: Progress, Alignment, Vicinity, Reporting
+
+corrective task: Alignment: Rotate
+parent: reach_the_waypoint_together
+task_preconditions: robot_ready, waypoint_known, alignment < 40
+action: rotate
+
+corrective task: Vicinity: Move Left
+parent: reach_the_waypoint_together
+task_preconditions: robot_ready, waypoint_known, Partner_location_known, distance < Relative
+action: move(left)
+
+corrective task: Vicinity: Move Right
+parent: reach_the_waypoint_together
+task_preconditions: robot_ready, waypoint_known, Partner_location_known, distance > Relative
+action: move(right)
+
+corrective task: Report: Rendezvous
+parent: reach_the_waypoint_together
+task_preconditions: robot_ready, waypoint_known, Task_not_completed, reached(waypoint)
+action: handle_rendezvous()
+
+task: find_the_object (deadline = 40, object = chair)
+task_preconditions: robot_ready, object_known
+task_postconditions: [found(object)]
+action: pick_up_object, put_down
+act_preconditions: not(holding(x)), holding(X)
+expectations: Progress, Alignment, Identification
+
+corrective task: Identification: Put_down
+parent: find_the_object
+task_preconditions: robot_ready, object_known
+action: put_down
+
+corrective task: Progress: Speedup
+parent: find_the_object
+task_preconditions: robot_ready, waypoint_known, Time >= Deadline / 2
+action: handle_speedup()
+
+corrective task: Alignment: Rotate
+parent: find_the_object
+task_preconditions: robot_ready, waypoint_known, alignment < 40
+action: rotate

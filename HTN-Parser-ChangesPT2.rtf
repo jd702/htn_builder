@@ -1,0 +1,354 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww16640\viewh20060\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 ========================================================\
+FILE: agent_parser_changes_new_htn.txt\
+TITLE: HTN Parser Updates \'96 Parser + Format Alignment for tasks_test4.txt\
+========================================================\
+\
+PURPOSE\
+-------\
+This document describes the exact parser behaviors and assumptions\
+that match the CURRENT HTN definition (tasks_test4.txt), including:\
+\
+\'95 Mission and domain-level headers\
+\'95 General actions and global action preconditions\
+\'95 Task and subtask blocks with structured parameters\
+\'95 Expectation-driven corrective tasks\
+\'95 Explicit parent-child relationships\
+\'95 Function-style actions parsed as executable prototypes\
+\'95 Safe parsing of bracketed and parameterized conditions\
+\
+This report reflects how the NEW parser supports the NEW HTN.\
+\
+\
+========================================================\
+CHANGE 1: MISSION AND DOMAIN HEADER SUPPORT\
+========================================================\
+\
+PREVIOUS:\
+---------\
+Earlier HTN formats only supported mission and basic variables.\
+There was no notion of shared domain actions or global constraints.\
+\
+UPDATED (CURRENT HTN):\
+---------------------\
+The parser now supports the following top-level headers:\
+\
+Mission:\
+general actions:\
+general_act_preconditions:\
+\
+Example:\
+Mission: Search for object(2)\
+\
+general actions:\
+[move forward, move left, move right, move backward]\
+\
+general_act_preconditions:\
+[not doing(Action), have task(Task), not waiting]\
+\
+Stored as:\
+\'95 self.mission\
+\'95 self.general_actions\
+\'95 self.general_act_preconditions\
+\
+WHY:\
+----\
+The new HTN defines reusable primitive actions and shared execution\
+constraints that apply across many tasks.\
+\
+HTN RELEVANCE:\
+--------------\
+This represents the domain/operator layer of an HTN:\
+shared actions and shared constraints reduce duplication and enforce consistency.\
+\
+\
+========================================================\
+CHANGE 2: TASK AND SUBTASK HEADER PARSING (NAME + PARAMETERS)\
+========================================================\
+\
+PREVIOUS:\
+---------\
+Task headers were treated as raw strings or informal labels.\
+\
+UPDATED (CURRENT HTN):\
+---------------------\
+Task and subtask headers now support embedded parameters:\
+\
+task: <name> (key = value, key = value, ...)\
+\
+Examples:\
+task: reach the waypoint alone (distance = 19, deadline = 25)\
+task: reach the waypoint together (relative = 3.0, distance = 19, deadline = 25)\
+task: find the object (object = chair, deadline = 40)\
+\
+Parsed into:\
+\'95 name   \uc0\u8594  "reach the waypoint together"\
+\'95 params \uc0\u8594  \{"relative":"3.0","distance":"19","deadline":"25"\}\
+\
+WHY:\
+----\
+The new HTN embeds temporal, spatial, and relational constraints\
+directly in task headers.\
+\
+HTN RELEVANCE:\
+--------------\
+HTN tasks often carry parameters that affect planning, monitoring,\
+and execution. Extracting them preserves semantic structure.\
+\
+\
+========================================================\
+CHANGE 3: EXPLICIT PARENT LINKS FOR SUBTASKS AND CORRECTIVES\
+========================================================\
+\
+PREVIOUS:\
+---------\
+Parent-child relationships were inferred heuristically (label matching),\
+which caused incorrect attachments.\
+\
+UPDATED (CURRENT HTN):\
+---------------------\
+All subtasks and corrective tasks must specify:\
+\
+parent: <parent task or subtask name>\
+\
+Examples:\
+parent: reach the waypoint alone\
+parent: reach the waypoint together\
+parent: find the object\
+parent: reach the waypoint alone_2\
+\
+Parser behavior:\
+\'95 Missing parent \uc0\u8594  parsing error\
+\'95 Parent used as key in subtasks_by_parent and correctives_by_parent\
+\
+WHY:\
+----\
+The new HTN repeats corrective headers across different tasks.\
+Explicit parents are the only reliable way to attach them correctly.\
+\
+HTN RELEVANCE:\
+--------------\
+Corrective tasks are refinement methods for a specific parent task.\
+Explicit attachment reflects formal HTN decomposition.\
+\
+\
+========================================================\
+CHANGE 4: EXPECTATIONS PARSED AS FIRST-CLASS ENTITIES\
+========================================================\
+\
+PREVIOUS:\
+---------\
+Expectations were not consistently stored or exported.\
+\
+UPDATED (CURRENT HTN):\
+---------------------\
+Tasks and subtasks may define:\
+\
+expectations: <comma-separated list>\
+\
+Examples:\
+reach the waypoint alone:\
+  Progress, Alignment\
+\
+reach the waypoint together:\
+  Progress, Alignment, Vicinity, Reporting\
+\
+find the object:\
+  Progress, Alignment, Identification\
+\
+Stored and exported as:\
+\'95 obj["expectations"]\
+\'95 expect_by_name[name]\
+\
+WHY:\
+----\
+The new HTN is expectation-driven and relies on monitoring outcomes\
+to trigger corrective actions.\
+\
+HTN RELEVANCE:\
+--------------\
+Expectation monitoring is a core HTN execution concept:\
+Expectation failure \uc0\u8594  corrective method selection.\
+\
+\
+========================================================\
+CHANGE 5: CORRECTIVE TASK HEADER TAGGING\
+========================================================\
+\
+PREVIOUS:\
+---------\
+Corrective headers were treated as informal text.\
+\
+UPDATED (CURRENT HTN):\
+---------------------\
+Corrective headers are parsed and stored structurally:\
+\
+corrective task: [Progress: Speedup]\
+corrective task: [Alignment: Rotate]\
+corrective task: [Vicinity: Move Left]\
+corrective task: [Vicinity: Move Right]\
+corrective task: [Report: Rendezvous]\
+corrective task: [Identification: Put_down]\
+\
+Stored as:\
+\'95 header_raw   \uc0\u8594  original header text\
+\'95 header_items \uc0\u8594  list of parsed tags (comma-safe)\
+\
+WHY:\
+----\
+The semantic meaning of corrective tasks lives in the header:\
+ExpectationName : CorrectiveMethod\
+\
+HTN RELEVANCE:\
+--------------\
+This supports mapping:\
+Expectation violation \uc0\u8594  corrective refinement method.\
+\
+\
+========================================================\
+CHANGE 6: FUNCTION-STYLE ACTIONS PARSED AS PROTOTYPES\
+========================================================\
+\
+PREVIOUS:\
+---------\
+Actions were handled as plain strings only.\
+\
+UPDATED (CURRENT HTN):\
+---------------------\
+The parser recognizes function-style actions defined in:\
+\
+FUNCTION_PROTOTYPES = \{\
+  calculate_velocity_needed,\
+  handle_speedup,\
+  handle_rendezvous\
+\}\
+\
+Examples from HTN:\
+action: handle_speedup()\
+action: handle_rendezvous()\
+\
+Each function action produces:\
+\'95 A raw action string\
+\'95 A structured prototype:\
+  \{"name":"handle_speedup","params":[],"raw":"handle_speedup()"\}\
+\
+WHY:\
+----\
+The new HTN distinguishes symbolic plan steps from procedural\
+execution routines.\
+\
+HTN RELEVANCE:\
+--------------\
+This cleanly separates planning from execution,\
+a standard HTN modeling practice.\
+\
+\
+========================================================\
+CHANGE 7: SAFE PARSING OF CONDITIONS AND BRACKETED LISTS\
+========================================================\
+\
+PREVIOUS:\
+---------\
+Naive comma splitting could corrupt predicates and conditions.\
+\
+UPDATED (CURRENT HTN):\
+---------------------\
+The parser now:\
+\'95 Splits commas only at top-level (not inside parentheses)\
+\'95 Safely removes optional brackets []\
+\
+Handles correctly:\
+\'95 [distance < .3], [reached(waypoint)]\
+\'95 Time = Deadline / 2\
+\'95 distance < Relative\
+\'95 reached(waypoint)\
+\
+WHY:\
+----\
+The new HTN heavily uses predicates with parentheses and lists.\
+\
+HTN RELEVANCE:\
+--------------\
+Preserving predicate integrity is required for accurate\
+precondition checking and monitoring.\
+\
+\
+========================================================\
+CHANGE 8: MULTIPLE CORRECTIVE TASKS PER PARENT\
+========================================================\
+\
+PREVIOUS:\
+---------\
+Corrective handling was limited or prone to overwrite.\
+\
+UPDATED (CURRENT HTN):\
+---------------------\
+The parser supports multiple corrective tasks per parent:\
+\
+Examples:\
+reach the waypoint together \uc0\u8594 \
+  Progress: Speedup\
+  Alignment: Rotate\
+  Vicinity: Move Left\
+  Vicinity: Move Right\
+  Report: Rendezvous\
+\
+Stored as:\
+\'95 correctives_by_parent[parent_name] = [corrective1, corrective2, ...]\
+\
+WHY:\
+----\
+Different expectation failures require different corrective responses.\
+\
+HTN RELEVANCE:\
+--------------\
+HTN methods naturally allow multiple alternative refinements\
+for a single parent task.\
+\
+\
+========================================================\
+CHANGE 9: SUBTASK DECOMPOSITION SUPPORT\
+========================================================\
+\
+PREVIOUS:\
+---------\
+Subtasks were inconsistently represented.\
+\
+UPDATED (CURRENT HTN):\
+---------------------\
+Subtasks are fully supported with explicit parents:\
+\
+Example:\
+subtask: reach the waypoint alone_2 (distance = 19, deadline = 25)\
+parent: find the object\
+\
+Stored as:\
+\'95 subtasks_by_parent["find the object"] = ["reach the waypoint alone_2"]\
+\
+WHY:\
+----\
+The new HTN decomposes higher-level goals into navigational subtasks.\
+\
+HTN RELEVANCE:\
+--------------\
+This represents standard HTN decomposition:\
+high-level task \uc0\u8594  ordered or monitored subtasks.\
+\
+\
+========================================================\
+FINAL RESULT\
+========================================================\
+\
+With the current HTN, the parser correctly constructs:\
+\
+\'95 Mission-level intent\
+\'95 Domain-wide primitive actions and constraints\
+\'95 Parameterized tasks and subtasks\
+\'95 Expectation-aw\
+}

@@ -1,0 +1,319 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;\f1\froman\fcharset0 Times-Roman;}
+{\colortbl;\red255\green255\blue255;\red0\green0\blue0;}
+{\*\expandedcolortbl;;\cssrgb\c0\c0\c0;}
+{\*\listtable{\list\listtemplateid1\listhybrid{\listlevel\levelnfc23\levelnfcn23\leveljc0\leveljcn0\levelfollow0\levelstartat1\levelspace360\levelindent0{\*\levelmarker \{disc\}}{\leveltext\leveltemplateid1\'01\uc0\u8226 ;}{\levelnumbers;}\fi-360\li720\lin720 }{\listname ;}\listid1}
+{\list\listtemplateid2\listhybrid{\listlevel\levelnfc23\levelnfcn23\leveljc0\leveljcn0\levelfollow0\levelstartat1\levelspace360\levelindent0{\*\levelmarker \{disc\}}{\leveltext\leveltemplateid101\'01\uc0\u8226 ;}{\levelnumbers;}\fi-360\li720\lin720 }{\listname ;}\listid2}
+{\list\listtemplateid3\listhybrid{\listlevel\levelnfc23\levelnfcn23\leveljc0\leveljcn0\levelfollow0\levelstartat1\levelspace360\levelindent0{\*\levelmarker \{disc\}}{\leveltext\leveltemplateid201\'01\uc0\u8226 ;}{\levelnumbers;}\fi-360\li720\lin720 }{\listname ;}\listid3}}
+{\*\listoverridetable{\listoverride\listid1\listoverridecount0\ls1}{\listoverride\listid2\listoverridecount0\ls2}{\listoverride\listid3\listoverridecount0\ls3}}
+\margl1440\margr1440\vieww16660\viewh9380\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 ========================================================\
+FILE: agent_parser_changes.txt\
+TITLE: HTN Parser Updates \'96 Previous vs Updated Version\
+========================================================\
+\
+PURPOSE\
+-------\
+This document describes the exact changes made to agent.py\
+to support the updated HTN format in tasks_test4.txt.\
+Each change includes:\
+\'95 What it was before\
+\'95 What it is now\
+\'95 Why the change was necessary\
+\'95 How it fits HTN theory\
+\
+\
+========================================================\
+CHANGE 1: HTN FILE TARGET\
+========================================================\
+\
+PREVIOUS:\
+---------\
+def __init__(self, path='tasks_test3.txt'):\
+\
+UPDATED:\
+--------\
+def __init__(self, path='tasks_test4.txt'):\
+\
+WHY:\
+----\
+The HTN structure was extended in tasks_test4.txt to include:\
+\'95 General actions\
+\'95 General action preconditions\
+\'95 Function-style actions\
+\'95 Multiple corrective tasks per parent\
+\
+Using tasks_test4.txt ensures the parser reads the correct HTN definition.\
+\
+HTN RELEVANCE:\
+--------------\
+The HTN domain definition must match the parser expectations.\
+Updating the file target aligns the planner with the new domain.\
+\
+\
+========================================================\
+CHANGE 2: FUNCTION PROTOTYPE HANDLING\
+========================================================\
+\
+PREVIOUS:\
+---------\
+if func in \{"calculate_velocity_needed"\}:\
+Some actions are not primitive actions, but function-like prototypes that need parameters preserved.\
+\
+UPDATED:\
+--------\
+FUNCTION_PROTOTYPES = \{"calculate_velocity_needed"\}\
+\
+if func in self.FUNCTION_PROTOTYPES:\
+\
+WHY:\
+----\
+Hardcoding function names is not scalable.\
+Using FUNCTION_PROTOTYPES allows:\
+\
+\'95 Easy extension\
+\'95 Cleaner design\
+\'95 Separation of parsing logic from domain logic\
+\
+HTN RELEVANCE:\
+--------------\
+In HTN planning, some actions are *procedural calls* rather than\
+primitive actions. This cleanly distinguishes them.\
+\
+\
+========================================================\
+CHANGE 3: GENERAL ACTIONS (HTN HEADER SUPPORT)\
+========================================================\
+\
+PREVIOUS:\
+---------\
+General actions were NOT parsed.\
+\
+UPDATED:\
+--------\
+New Global structures added to store reusable low-level actions and global constraints that must hold before any action execution\
+\
+self.general_actions = []\
+self.general_act_preconditions = []\
+\
+if line.lower().startswith('general actions:'):\
+    self.general_actions = parse_items(text)\
+\
+if line.lower().startswith('general_act_preconditions:'):\
+    self.general_act_preconditions = parse_items(text)\
+\
+Reads HTN header once, applies to all tasks and corrective methods to remove duplication across tasks definitions\
+\
+Parsing:\
+---------\
+general actions:\
+general_act_preconditions:\
+\
+WHY:\
+----\
+tasks_test4.txt defines reusable low-level actions that apply\
+across multiple tasks (e.g., move forward, move left).\
+\
+HTN RELEVANCE:\
+--------------\
+This supports HTN abstraction by defining:\
+\'95 Domain-wide operators\
+\'95 Shared constraints\
+\'95 Reduced duplication\
+\
+\
+========================================================\
+CHANGE 4: ACTION FUNCTION PROTOTYPE PARSING\
+========================================================\
+\
+PREVIOUS:\
+---------\
+Actions were treated as plain strings only.\
+\
+UPDATED:\
+--------\
+action_prototypes = [\
+  \{\
+    "name": "calculate_velocity_needed",\
+    "params": [...],\
+    "raw": "calculate_velocity_needed(...)"\
+  \}\
+]\
+\
+WHY:\
+----\
+Some actions contain parameters and require execution logic.\
+Separating them allows:\
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+\cf0 * Split action lists while respecting parentheses\
+* Detects name(params)\
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+\cf0 \'95 Runtime evaluation\
+\'95 Planning vs execution separation\
+\
+Primitive actions = move forward, rotate\
+Parameterized method calls = calculate_velocity_needed\
+HTN RELEVANCE:\
+--------------\
+HTNs distinguish symbolic planning from procedural execution.\
+This change enforces that distinction.\
+\
+\
+========================================================\
+CHANGE 5: CORRECTIVE TASK PARENT ATTACHMENT\
+========================================================\
+\
+PREVIOUS:\
+---------\
+current_obj = \{\
+    'parent': label\
+\}\
+\
+PROBLEM: The corrective tasks used its own label as its parent \
+1A - corrective task\
+Stored as:\
+parent = "1A"\
+label  = "1A"\
+\
+\pard\pardeftab720\sa240\partightenfactor0
+
+\f1 \cf0 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 In HTN planning:\
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+\ls1\ilvl0\cf0 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 Tasks are decomposed into methods\
+\ls1\ilvl0\kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 Corrective tasks are methods, not standalone tasks\
+\ls1\ilvl0\kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 A method must attach to the task it refines\
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0 \cf0 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 \
+\pard\pardeftab720\sa240\partightenfactor0
+
+\f1 \cf0 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 Under the old logic:\
+\pard\tx220\tx720\pardeftab720\li720\fi-720\sa240\partightenfactor0
+\ls2\ilvl0\cf0 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 Corrective tasks were treated as self-contained nodes\
+\ls2\ilvl0\kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 They were not truly attached to their parent task\
+\ls2\ilvl0\kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 This prevented correct expectation-based refinement\
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0 \cf0 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 \
+\
+(UPDATED INCORRECTLY ATTACHED CORRECTIVE TASKS TO THEMSELVES)\
+\
+UPDATED:\
+--------\
+parent_label = None\
+for task_label in self.tasks_by_label.keys():\
+    if label.startswith(task_label):\
+        if parent_label is None or len(task_label) > len(parent_label):\
+            parent_label = task_label\
+\
+current_obj = \{\
+    'parent': parent_label\
+\}\
+\
+WHY:\
+----\
+Corrective tasks like:\
+1A - corrective task\
+must attach to task 1A, not themselves.\
+\
+\pard\pardeftab720\sa280\partightenfactor0
+
+\f1\fs28 \cf0 \expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 What this does\
+Expectation failure \'97> Corrective task \'97> Correct parent task\
+\pard\pardeftab720\sa240\partightenfactor0
+\ls3\ilvl0
+\fs24 \cf0 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 {\listtext	\uc0\u8226 	}\expnd0\expndtw0\kerning0
+\outl0\strokewidth0 \strokec2 Previously, corrective tasks incorrectly referenced themselves as parents, breaking HTN refinement. The updated parser now attaches corrective tasks to the most specific matching parent task using longest-prefix matching, restoring correct hierarchical decomposition and expectation-based correction.\
+\pard\tx720\pardeftab720\sa240\partightenfactor0
+\cf0 \
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0 \cf0 \kerning1\expnd0\expndtw0 \outl0\strokewidth0 \
+\
+HTN RELEVANCE:\
+--------------\
+Corrective tasks are *methods* that refine parent tasks\
+based on expectation violations.\
+\
+\
+========================================================\
+CHANGE 6: EXPECTATION-AWARE CORRECTIVE TASKS\
+========================================================\
+\
+PREVIOUS:\
+---------\
+[Progress: speedup]\
+\
+* parsed as raw text\
+* Ignored semantically\
+* No way  of knowing why corrective tasks exists\
+\
+Corrective task headers were ignored semantically.\
+\
+UPDATED:\
+--------\
+header_items = ["Progress: Speedup", "Alignment: Rotate"]\
+\
+WHY:\
+----\
+Corrective tasks are triggered by unmet expectations.\
+Parsing header items allows expectation-to-method mapping.\
+\
+\
+HTN RELEVANCE:\
+--------------\
+This matches HTN monitoring models where:\
+Expectation failure \uc0\u8594  corrective refinement.\
+\
+\
+========================================================\
+CHANGE 7: FULL RESET INSIDE parse_htn()\
+========================================================\
+\
+PREVIOUS:\
+---------\
+State partially reset in multiple places.\
+\
+UPDATED:\
+--------\
+parse_htn() fully resets:\
+\'95 tasks\
+\'95 corrective tasks\
+\'95 relationships\
+\'95 expectations\
+\'95 actions\
+\'95 prototypes\
+\
+WHY:\
+----\
+Ensures refresh() always rebuilds a clean HTN model.\
+\
+HTN RELEVANCE:\
+--------------\
+HTN planners must rebuild decomposition trees consistently.\
+\
+\
+========================================================\
+FINAL RESULT\
+========================================================\
+\
+The updated agent.py now:\
+\'95 Fully supports tasks_test4.txt\
+\'95 Correctly models HTN hierarchy\
+\'95 Supports expectation-driven corrective tasks\
+\'95 Separates symbolic actions from executable functions\
+\'95 Matches formal HTN planning theory\
+\
+========================================================\
+}

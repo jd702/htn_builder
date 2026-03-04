@@ -1,0 +1,92 @@
+Mission: Search for object
+
+general actions: [move forward,  move left,  move right,  move backward] 
+general_act_preconditions: [not doing(Action), have task(Task), not waiting]
+
+1A - task: reach the waypoint alone (distance = 19, deadline = 25)
+task_preconditions: robot ready, waypoint known
+task_postconditions: [distance < .3], [reached(waypoint)]
+expectations: Progress, Alignment
+
+1A - corrective task:  [Progress: Speedup]
+task_preconditions: robot ready, waypoint known, Time = Deadline / 2
+task_postconditions: [vel < vel_needed]
+action: calculate_velocity_needed(Rostopic:nav_sat/fix:y1, Alma:dist_to_point, Alma:start_distance, Alma:remaining_time)
+
+1A - corrective task:  [Alignment: Rotate]
+task_preconditions: robot ready, waypoint known, alignment < 40
+task_postconditions: [alignment >= 40]
+action: rotate
+
+
+1B - task: reach the waypoint together (relative = 3.0, distance = 19, deadline = 25)
+task_preconditions: robot ready, waypoint known, Partner location known
+task_postconditions: [distance < .3], [reached(waypoint)], [partner reached]
+expectations: Progress, Alignment, Vicinity, Reporting
+
+1B - corrective task: [Progress: Speedup]
+task_preconditions: robot ready, waypoint known, Time = Deadline / 2
+task_postconditions: [current < speed_needed]
+action: calculate_velocity_needed(Rostopic:nav_sat/fix:y1, Alma:dist_to_point, Alma:start_distance, Alma:remaining_time)
+A
+1B - corrective task: [Alignment: Rotate]
+task_preconditions: robot ready, waypoint known, alignment < 40
+task_postconditions: [alignment >= 40]
+action: move rotate
+
+1B - corrective task: [Vicinity: Move Left]
+task_preconditions: robot ready, waypoint known, Partner location known, distance < Relative
+task_postconditions: [distance = Relative]
+action: move left
+
+1B - corrective task: [Vicinity: Move Right]
+task_preconditions: robot ready, waypoint known, Partner location known, distance > Relative
+task_postconditions: [distance = Relative]
+action: move right
+
+1B - corrective task: [Report: Rendezvous]
+task_preconditions: robot ready, waypoint known, Task not completed, reached(waypoint)
+task_postconditions: [distance = Relative]
+action: rendezvous(at(alma:at:0, loc(alma:at:1,alma:at:2,alma:at:3,alma:at:4))
+
+
+1C - task: find the object (object = chair, deadline = 40)
+task_preconditions: robot ready, 
+task_postconditions: [found(object)]
+action: pick up object, put_down
+act_preconditions: not(holding(x), holding(X)
+expectations: Progress, Alignment, Identification
+
+1C - corrective task: [Identification: Put_down]
+task_preconditions: robot ready, object known
+task_postconditions: [put_down(X)]
+action: put_down
+
+1C - corrective task: [Progress: Speedup]
+task_preconditions: robot ready, waypoint known, Time = Deadline / 2
+task_postconditions: [current < speed_needed]
+action: calculate_velocity_needed(Rostopic:nav_sat/fix:y1, Alma:dist_to_point, Alma:start_distance, Alma:remaining_time)
+
+1C - corrective task: [Alignment: Rotate]
+task_preconditions: robot ready, waypoint known, alignment < 40
+task_postconditions: [alignment >= 40]
+action: move rotate
+
+
+1CA - task: reach the waypoint alone (distance = 19, deadline = 25)
+task_preconditions: robot ready, waypoint known
+task_postconditions: [distance < .3], [reached(waypoint)]
+expectations: Progress, Alignment
+
+1CA - corrective task: [Progress: Speedup]
+task_preconditions: robot ready, waypoint known, Time = Deadline / 2
+task_postconditions: [current < speed_needed]
+action: calculate_velocity_needed(Rostopic:nav_sat/fix:y1, Alma:dist_to_point, Alma:start_distance, Alma:remaining_time)
+
+1CA - corrective task: [Alignment: Rotate]
+task_preconditions: robot ready, waypoint known, alignment < 40
+task_postconditions: [alignment >= 40]
+action: move rotate
+
+
+

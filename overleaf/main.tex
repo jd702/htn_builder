@@ -1,0 +1,106 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{listings}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  urlcolor=blue,
+  pdftitle={HTN Builder and Parser Notes},
+  pdfauthor={HTN Builder Team}
+}
+
+\lstdefinestyle{plain}{
+  basicstyle=\ttfamily\small,
+  frame=single,
+  breaklines=true,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
+}
+
+\title{HTN Builder \& Parser\\Implementation Notes and Usage Guide}
+\author{Project Documentation}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+This document describes the current HTN Builder web application (Flask + Agent parser),
+including recent UI improvements, template support, and download/export features.
+
+\section{Core HTN Target Structure}
+The builder is aligned to the mission structure:\\
+\texttt{Mission: Search\_for\_object(2)}
+
+\subsection*{Key expected blocks}
+\begin{itemize}[leftmargin=1.2rem]
+  \item \textbf{General actions} and \textbf{general action preconditions}
+  \item \textbf{Tasks} with parameters, preconditions, postconditions, actions, action preconditions, expectations
+  \item \textbf{Corrective tasks} scoped by parent task/subtask
+  \item \textbf{Subtasks} nested under parent task with their own corrective tasks
+\end{itemize}
+
+\section{Implemented Features}
+\begin{itemize}[leftmargin=1.2rem]
+  \item Improved UI with clearer task separation and grouped sections.
+  \item Collapsible subtask blocks (dropdown-style using \texttt{details/summary}).
+  \item One-click \textbf{Load Search Template} for \texttt{Search\_for\_object(2)}.
+  \item \textbf{Save HTN} endpoint with payload validation.
+  \item \textbf{Download HTN} endpoint that returns the current editor payload as a text file.
+  \item Existing \textbf{Export ALMA} endpoint preserved.
+\end{itemize}
+
+\section{API Endpoints}
+\begin{itemize}[leftmargin=1.2rem]
+  \item \texttt{GET /} -- Serve HTN Builder UI
+  \item \texttt{GET /api/htn} -- Load parsed HTN JSON
+  \item \texttt{POST /api/save} -- Validate and persist HTN
+  \item \texttt{POST /api/download\_htn} -- Validate and download HTN text
+  \item \texttt{GET /api/export\_alma} -- Export parsed knowledge structures
+\end{itemize}
+
+\section{Run Instructions}
+\begin{lstlisting}[style=plain]
+cd htn_builder
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install flask
+python app.py
+\end{lstlisting}
+
+Open: \url{http://127.0.0.1:5001}
+
+\section{Overleaf Instructions}
+\begin{enumerate}[leftmargin=1.4rem]
+  \item Open Overleaf and create a \textbf{Blank Project}.
+  \item Upload this file: \texttt{overleaf/main.tex}.
+  \item Set \texttt{main.tex} as the main document if Overleaf does not auto-detect it.
+  \item Click \textbf{Recompile}.
+  \item (Optional) Add screenshots of the UI under a \texttt{figures/} folder and reference them.
+\end{enumerate}
+
+\section{Notes and Caveats}
+\begin{itemize}[leftmargin=1.2rem]
+  \item Keep mission and task names stable; parser maps by task/subtask names.
+  \item Validation enforces required mission and non-empty task list.
+  \item CSV parsing in the UI now supports nested parentheses better via top-level comma splitting.
+  \item The HTN serializer is centralized in backend logic to keep \texttt{save} and \texttt{download} output consistent.
+\end{itemize}
+
+\section{Suggested Next Steps}
+\begin{itemize}[leftmargin=1.2rem]
+  \item Add version metadata (e.g., schema version) to exported payloads.
+  \item Add per-task collapse/expand all subtasks controls.
+  \item Add integration tests for \texttt{/api/save} and \texttt{/api/download\_htn}.
+\end{itemize}
+
+\end{document}

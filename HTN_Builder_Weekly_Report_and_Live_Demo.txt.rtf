@@ -1,0 +1,323 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\margl1440\margr1440\vieww11520\viewh8400\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 HTN BUILDER \'96 WEEKLY REPORT & LIVE DEMO GUIDE\
+============================================\
+\
+Project: HTN Builder (Hierarchical Task Network Web Tool)\
+Author: Jelani Denmark\
+Week: [Fill in week number / date range]\
+\
+\
+========================================================\
+PART 1: HOW TO RUN THE HTN BUILDER (LIVE DEMO SETUP)\
+========================================================\
+\
+1. Project Directory Structure\
+------------------------------\
+Ensure the project directory is structured as follows:\
+\
+HTN_Builder/\
+  app.py\
+  Agent.py\
+  tasks_test3.txt\
+  templates/\
+    index.html\
+  static/\
+    script.js\
+    styles.css   (optional)\
+\
+2. Environment Setup (One-Time)\
+-------------------------------\
+Create and activate a virtual environment:\
+\
+  python3 -m venv .venv\
+  source .venv/bin/activate\
+  pip install flask\
+\
+3. Start the Server\
+------------------\
+From the HTN_Builder directory, run:\
+\
+  python3 app.py\
+\
+The Flask development server will start on port 5001.\
+\
+4. Open the UI\
+--------------\
+In a web browser, navigate to:\
+\
+  http://localhost:5001/\
+\
+You should see the HTN Builder interface.\
+\
+\
+========================================================\
+PART 2: LIVE DEMO \'96 WHAT TO ENTER IN THE HTN BUILDER\
+========================================================\
+\
+--------------------------------------------------------\
+GLOBAL FIELDS (TOP OF PAGE)\
+--------------------------------------------------------\
+\
+Mission:\
+---------\
+Search_for_object(2)\
+\
+General Actions:\
+----------------\
+move(forward), move(left), move(right), move(backward)\
+\
+General Action Preconditions:\
+-----------------------------\
+not doing(Action), have task(Task), not(waiting)\
+\
+\
+--------------------------------------------------------\
+TASK 1: reach_the_waypoint_alone\
+--------------------------------------------------------\
+\
+Task Name:\
+----------\
+reach_the_waypoint_alone\
+\
+Parameters:\
+-----------\
+distance=19, deadline=25\
+\
+Task Preconditions:\
+-------------------\
+robot_ready, waypoint_known\
+\
+Task Postconditions:\
+--------------------\
+distance < .3, reached(waypoint)\
+\
+Actions:\
+--------\
+move(forward)\
+\
+Expectations:\
+-------------\
+Progress, Alignment\
+\
+\
+Corrective Task 1:\
+-----------------\
+Name:\
+Progress: Speedup\
+\
+Trigger:\
+robot_ready, waypoint_known, Time >= Deadline / 2\
+\
+Action:\
+handle_speedup()\
+\
+\
+Corrective Task 2:\
+-----------------\
+Name:\
+Alignment: Rotate\
+\
+Trigger:\
+robot_ready, waypoint_known, alignment < 40\
+\
+Action:\
+rotate\
+\
+\
+--------------------------------------------------------\
+TASK 2: reach_the_waypoint_together\
+--------------------------------------------------------\
+\
+Task Name:\
+----------\
+reach_the_waypoint_together\
+\
+Parameters:\
+-----------\
+relative=3.0, distance=19, deadline=25\
+\
+Task Preconditions:\
+-------------------\
+robot_ready, waypoint_known, Partner_location_known\
+\
+Task Postconditions:\
+--------------------\
+distance < .3, reached(waypoint), partner(reached)\
+\
+Actions:\
+--------\
+move(forward)\
+\
+Expectations:\
+-------------\
+Progress, Alignment, Vicinity, Reporting\
+\
+\
+Correctives:\
+------------\
+\
+1) Progress: Speedup\
+   Trigger: robot_ready, waypoint_known, Time >= Deadline / 2\
+   Action: handle_speedup()\
+\
+2) Alignment: Rotate\
+   Trigger: robot_ready, waypoint_known, alignment < 40\
+   Action: rotate\
+\
+3) Vicinity: Move Left\
+   Trigger: robot_ready, waypoint_known, Partner_location_known, distance < Relative\
+   Action: move(left)\
+\
+4) Vicinity: Move Right\
+   Trigger: robot_ready, waypoint_known, Partner_location_known, distance > Relative\
+   Action: move(right)\
+\
+5) Report: Rendezvous\
+   Trigger: robot_ready, waypoint_known, Task_not_completed, reached(waypoint)\
+   Action: handle_rendezvous()\
+\
+\
+--------------------------------------------------------\
+TASK 3: find_the_object\
+--------------------------------------------------------\
+\
+Task Name:\
+----------\
+find_the_object\
+\
+Parameters:\
+-----------\
+object=chair, deadline=40\
+\
+Task Preconditions:\
+-------------------\
+robot_ready, object_known\
+\
+Task Postconditions:\
+--------------------\
+found(object)\
+\
+Actions:\
+--------\
+pick_up_object, put_down\
+\
+Action Preconditions (if available):\
+------------------------------------\
+not(holding(x)), holding(X)\
+\
+Expectations:\
+-------------\
+Progress, Alignment, Identification\
+\
+\
+Correctives:\
+------------\
+\
+1) Identification: Put_down\
+   Trigger: robot_ready, object_known\
+   Action: put_down\
+\
+2) Progress: Speedup\
+   Trigger: robot_ready, waypoint_known, Time >= Deadline / 2\
+   Action: handle_speedup()\
+\
+3) Alignment: Rotate\
+   Trigger: robot_ready, waypoint_known, alignment < 40\
+   Action: rotate\
+\
+\
+--------------------------------------------------------\
+SUBTASK (UNDER find_the_object)\
+--------------------------------------------------------\
+\
+Subtask Name:\
+-------------\
+reach_the_waypoint_alone_2\
+\
+Subtask Preconditions:\
+---------------------\
+robot_ready, waypoint_known\
+\
+Subtask Postconditions:\
+----------------------\
+distance < .3, reached(waypoint)\
+\
+Actions:\
+--------\
+move(forward)\
+\
+Expectations:\
+-------------\
+Progress, Alignment\
+\
+\
+Subtask Correctives:\
+-------------------\
+\
+1) Progress: Speedup\
+   Trigger: robot_ready, waypoint_known, Time >= Deadline / 2\
+   Action: handle_speedup()\
+\
+2) Alignment: Rotate\
+   Trigger: robot_ready, waypoint_known, alignment < 40\
+   Action: rotate\
+\
+\
+========================================================\
+PART 3: SAVE & VERIFY\
+========================================================\
+\
+1. Click "Save HTN" in the UI.\
+2. Open tasks_test3.txt in the project directory.\
+3. Verify:\
+   - Mission is written with capital "Mission:"\
+   - Tasks, subtasks, and correctives appear in correct hierarchy\
+   - Corrective parent fields reference tasks or subtasks correctly\
+\
+4. Refresh browser and click "Load HTN".\
+   - The hierarchy should reload exactly as saved.\
+\
+\
+========================================================\
+PART 4: WEEKLY REPORT \'96 WHAT WAS UPDATED & WHY\
+========================================================\
+\
+Summary of Updates:\
+------------------\
+- Updated agent_to_ui_json() to return full task and subtask objects,\
+  including nested subtasks and correctives.\
+- Added robust payload validation to prevent malformed HTN structures\
+  from being saved.\
+- Implemented normalization logic to allow UI-friendly corrective fields\
+  (name/trigger/action) to be converted into Agent-compatible structures.\
+- Updated write_htn() to strictly follow Agent grammar, including:\
+  - Capitalized "Mission:"\
+  - Proper subtask blocks with parent references\
+  - Correct handling of corrective parents for both tasks and subtasks\
+\
+Why These Changes Were Made:\
+----------------------------\
+- Previous exports flattened or misrepresented subtasks and correctives.\
+- Correctives were inconsistently structured between UI and Agent parser.\
+- The Agent requires a specific HTN grammar; mismatches caused parsing errors.\
+- These updates ensure reliable round-trip behavior:\
+  UI \uc0\u8594  Save \u8594  File \u8594  Parse \u8594  Reload \u8594  Same hierarchy.\
+\
+Outcome:\
+--------\
+- The HTN Builder now supports live editing, saving, and reloading of\
+  hierarchical task networks with tasks, subtasks, expectations,\
+  and corrective behaviors.\
+- The system is stable for demonstrations and future execution integration.\
+\
+\
+========================================================\
+END OF FILE\
+========================================================\
+}

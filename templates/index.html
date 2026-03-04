@@ -1,0 +1,59 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <title>HTN Builder</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+  <div class="page-header">
+    <h1>HTN Builder</h1>
+  </div>
+
+  <section>
+    <h2>Plan Setup</h2>
+    <div class="row">
+      <input id="mission" placeholder="Mission (e.g., Search_for_object(2))">
+    </div>
+
+    <div class="row">
+      <input id="generalActions" placeholder="general actions (e.g., move(forward), move(left), move(right), move(backward))">
+    </div>
+
+    <div class="row">
+      <input id="generalActPre" placeholder="general_act_preconditions (e.g., not doing(Action), have task(Task), not(waiting))">
+    </div>
+  </section>
+
+  <section>
+    <h2>Actions</h2>
+    <div class="row actions-row">
+      <button type="button" onclick="addTask()">➕ Add Task</button>
+      <button type="button" onclick="loadHTN()" class="load">Load HTN</button>
+      <button type="button" onclick="saveHTN()" class="save">Save HTN</button>
+      <button type="button" onclick="downloadHTN()" class="save">Download HTN</button>
+      <button type="button" onclick="loadSearchTemplate()" class="load">Load Search Template</button>
+      <button type="button" onclick="exportHTN()" class="export">Export HTN (visual)</button>
+    </div>
+
+    <div id="status" class="status"></div>
+  </section>
+
+  <section>
+    <h2>Tasks</h2>
+    <div id="tasks"></div>
+  </section>
+
+  <section>
+    <h2>Output</h2>
+    <pre id="output"></pre>
+  </section>
+
+  <script src="/static/script.js"></script>
+
+  <script>
+    console.log("AFTER LOADING script.js, addTask =", window.addTask);
+  </script>
+</body>
+</html>

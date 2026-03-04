@@ -1,0 +1,42 @@
+sequenceDiagram
+    autonumber
+    actor U as User
+    participant B as Browser UI
+    participant F as Flask API (app.py)
+    participant A as Agent Parser (Agent.py)
+    participant H as HTN File (tasks_test4.txt)
+
+    U->>B: Edit mission/tasks/subtasks
+
+    alt Load HTN
+      B->>F: GET /api/htn
+      F->>A: load_agent()
+      A->>H: Read file
+      A-->>F: Parsed knowledge maps
+      F-->>B: UI JSON payload
+    end
+
+    alt Save HTN
+      B->>F: POST /api/save (payload)
+      F->>F: validate_payload()
+      F->>F: payload_to_htn_text()
+      F->>H: Write HTN text
+      F->>A: Reload + parse verify
+      A->>H: Read file
+      A-->>F: Parsed verification data
+      F-->>B: {ok:true, parsed:...}
+    end
+
+    alt Download HTN
+      B->>F: POST /api/download_htn
+      F->>F: validate + serialize
+      F-->>B: text/plain attachment
+    end
+
+    alt Export ALMA
+      B->>F: GET /api/export_alma
+      F->>A: load_agent()
+      A->>H: Read file
+      A-->>F: task/subtask/action maps
+      F-->>B: JSON export
+    end

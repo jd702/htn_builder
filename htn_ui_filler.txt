@@ -1,0 +1,199 @@
+==============================
+MISSION
+==============================
+Mission:
+Search_for_object(2)
+
+
+==============================
+GENERAL
+==============================
+general_actions:
+move(forward), move(left), move(right), move(backward)
+
+general_act_preconditions:
+not doing(Action), have task(Task), not(waiting)
+
+
+==============================
+TASK 1
+==============================
+Task name:
+reach_the_waypoint_alone
+
+Params:
+distance = 19, deadline = 25
+
+task_preconditions:
+robot_ready, waypoint_known
+
+task_postconditions:
+distance < .3, reached(waypoint)
+
+actions:
+move(forward)
+
+expectations:
+Progress, Alignment
+
+
+--- Corrective: Progress: Speedup ---
+trigger condition:
+robot_ready, waypoint_known, Time >= Deadline / 2
+
+action:
+handle_speedup()
+
+
+--- Corrective: Alignment: Rotate ---
+trigger condition:
+robot_ready, waypoint_known, alignment < 40
+
+action:
+rotate
+
+
+==============================
+TASK 2
+==============================
+Task name:
+reach_the_waypoint_together
+
+Params:
+relative = 3.0, distance = 19, deadline = 25
+
+task_preconditions:
+robot_ready, waypoint_known, Partner_location_known
+
+task_postconditions:
+distance < .3, reached(waypoint), partner(reached)
+
+actions:
+move(forward)
+
+expectations:
+Progress, Alignment, Vicinity, Reporting
+
+
+--- Corrective: Progress: Speedup ---
+trigger condition:
+robot_ready, waypoint_known, Time >= Deadline / 2
+
+action:
+handle_speedup()
+
+
+--- Corrective: Alignment: Rotate ---
+trigger condition:
+robot_ready, waypoint_known, alignment < 40
+
+action:
+rotate
+
+
+--- Corrective: Vicinity: Move Left ---
+trigger condition:
+robot_ready, waypoint_known, Partner_location_known, distance < Relative
+
+action:
+move(left)
+
+
+--- Corrective: Vicinity: Move Right ---
+trigger condition:
+robot_ready, waypoint_known, Partner_location_known, distance > Relative
+
+action:
+move(right)
+
+
+--- Corrective: Report: Rendezvous ---
+trigger condition:
+robot_ready, waypoint_known, Task_not_completed, reached(waypoint)
+
+action:
+handle_rendezvous()
+
+
+==============================
+TASK 3
+==============================
+Task name:
+find_the_object
+
+Params:
+object = chair, deadline = 40
+
+task_preconditions:
+robot_ready, object_known
+
+task_postconditions:
+found(object)
+
+actions:
+pick_up_object, put_down
+
+act_preconditions:
+not(holding(X))
+
+expectations:
+Progress, Alignment, Identification
+
+
+--- Corrective: Identification: Put_down ---
+trigger condition:
+robot_ready, object_known
+
+action:
+put_down
+
+
+--- Corrective: Progress: Speedup ---
+trigger condition:
+robot_ready, waypoint_known, Time >= Deadline / 2
+
+action:
+handle_speedup()
+
+
+--- Corrective: Alignment: Rotate ---
+trigger condition:
+robot_ready, waypoint_known, alignment < 40
+
+action:
+rotate
+
+
+==============================
+SUBTASK (under find_the_object)
+==============================
+Subtask name:
+reach_the_waypoint_alone_2
+
+subtask_preconditions:
+robot_ready, waypoint_known
+
+subtask_postconditions:
+distance < .3, reached(waypoint)
+
+actions:
+move(forward)
+
+expectations:
+Progress, Alignment
+
+
+--- Subtask Corrective: Progress: Speedup ---
+trigger condition:
+robot_ready, waypoint_known, Time >= Deadline / 2
+
+action:
+handle_speedup()
+
+
+--- Subtask Corrective: Alignment: Rotate ---
+trigger condition:
+robot_ready, waypoint_known, alignment < 40
+
+action:
+rotate

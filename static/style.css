@@ -1,0 +1,165 @@
+body {
+  font-family: Arial, sans-serif;
+  background: #0f172a;
+  color: #e5e7eb;
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.page-header {
+  margin-bottom: 16px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  color: #38bdf8;
+  margin: 0 0 10px;
+}
+
+section {
+  background: #020617;
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  border: 1px solid #1e293b;
+}
+
+.row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.actions-row {
+  flex-wrap: wrap;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  margin-top: 5px;
+  margin-bottom: 10px;
+  padding: 8px;
+  background: #0b1220;
+  color: #e5e7eb;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+textarea {
+  min-height: 64px;
+  resize: vertical;
+}
+
+.task {
+  border: 1px solid #334155;
+  border-left: 5px solid #38bdf8;
+  padding: 14px;
+  margin: 14px 0;
+  border-radius: 10px;
+  background: #0b1220;
+}
+
+.task-header,
+.subtask-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.task-sections {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.block-section {
+  background: #0a1020;
+  border: 1px solid #263247;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.corrective,
+.subtask-corrective {
+  border: 1px solid #334155;
+  background: #020617;
+  padding: 10px;
+  margin-top: 10px;
+  border-radius: 8px;
+}
+
+.subtask {
+  border: 1px solid #334155;
+  background: #111827;
+  border-radius: 8px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+.subtask > summary {
+  cursor: pointer;
+  padding: 10px 12px;
+  background: #172036;
+  border-bottom: 1px solid #334155;
+  font-weight: bold;
+}
+
+.subtask > summary:hover {
+  background: #1d2942;
+}
+
+.subtask-content {
+  padding: 10px;
+}
+
+button {
+  background: #38bdf8;
+  border: none;
+  color: black;
+  padding: 7px 12px;
+  margin-top: 5px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+button.export,
+button.save {
+  background: #22c55e;
+}
+
+button.load {
+  background: #eab308;
+  color: black;
+}
+
+.btn-danger {
+  background: #ef4444;
+  color: white;
+}
+
+button:hover {
+  opacity: 0.9;
+}
+
+pre {
+  white-space: pre-wrap;
+  border: 1px solid #334155;
+  padding: 10px;
+  background: #0b1220;
+  border-radius: 8px;
+}
+
+.status {
+  margin-top: 8px;
+  font-weight: bold;
+}
